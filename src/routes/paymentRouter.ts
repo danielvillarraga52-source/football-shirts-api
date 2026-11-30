@@ -1,10 +1,11 @@
 import { Router } from "express";
-import { createCheckoutSessionHandler } from "../handlers/paymentHandler";
+import { createCheckoutSessionHandler,stripeWebhookHandler } from "../handlers/paymentHandler";
 import verifyToken from "../middleware/auth";
 
 const paymentRouter=Router();
 
-paymentRouter.post("/checkout/:orderId",verifyToken,createCheckoutSessionHandler)
+paymentRouter.post("/checkout/:orderId",verifyToken,createCheckoutSessionHandler);
+paymentRouter.post("/webhook",stripeWebhookHandler);
 
 
 export default paymentRouter;

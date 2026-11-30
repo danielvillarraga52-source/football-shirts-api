@@ -11,5 +11,6 @@ if (!jwtSecret) {
 }
 
 export const claveJwt: string = jwtSecret;
-export const stripeSecrect=process.env.STRIPE_SECRET_KEY;
-export const clienteUrl=process.env.CLIENT_URL;
+export const stripeSecrect=process.env.STRIPE_SECRET_KEY as string;
+export const clienteUrl=process.env.CLIENT_URL||"http://localhost:3000";
+export const stripeWebhookSecret = process.env.STRIPE_WEBHOOK_SECRET as string;
