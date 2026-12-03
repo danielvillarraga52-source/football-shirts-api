@@ -25,28 +25,39 @@ export const stripeWebhookHandler = async (req: Request, res: Response) => {
   let event: Stripe.Event;
 
   try {
+    console.log(Buffer.isBuffer(req.body));
     // req.body es un Buffer con los bytes originales; la firma se calcula sobre eso
     event = stripe.webhooks.constructEvent(
       req.body,
       req.headers["stripe-signature"] as string,
       stripeWebhookSecret
     );
-  } catch {
-    return res.status(400).send("Firma inválida");
+  } catch (err){
+   console.error("WEBHOOK ERROR:", err);
+  return res.status(400).send("Firma inválida");
   }
 
   try {
     if (event.type === "checkout.session.completed") {
-      const session = event.data.object as Stripe.Checkout.Session;
-      if (session.payment_status === "paid") {
-        await markOrderPaidController(Number(session.metadata?.orderId));
-      }
-    }
+  const session = event.data.object as Stripe.Checkout.Session;
 
-    if (event.type === "checkout.session.expired") {
-      const session = event.data.object as Stripe.Checkout.Session;
-      await cancelExpiredOrderController(Number(session.metadata?.orderId));
-    }
+  console.log("===== CHECKOUT COMPLETED =====");
+  console.log("Session ID:", session.id);
+  console.log("Client Ref:", session.client_reference_id);
+  console.log("Metadata:", session.metadata);
+  console.log("Payment Status:", session.payment_status);
+
+  const orderId = Number(session.metadata?.orderId);
+
+  if (!orderId || Number.isNaN(orderId)) {
+    console.log("Webhook sin orderId. Probablemente generado con stripe trigger.");
+    return res.status(200).json({ received: true });
+  }
+
+  if (session.payment_status === "paid") {
+    await markOrderPaidController(orderId);
+  }
+}
 
     res.status(200).json({ received: true });
   } catch (error) {
