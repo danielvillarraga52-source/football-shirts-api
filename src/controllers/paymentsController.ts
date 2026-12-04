@@ -79,8 +79,17 @@ export const markOrderPaidController = async (orderId: number) => {
         lock: { mode: "pessimistic_write" },
       });
 
-      // Si no existe o ya no está pendiente, no hace nada (Stripe puede repetir el aviso)
-      if (!order || order.status !== OrderStatus.PENDING) return;
+      if (!order) {
+        console.log("SALIDA 3: orden no encontrada", orderId);
+        return;
+      }
+
+      if (order.status !== OrderStatus.PENDING) {
+        console.log("SALIDA 4: status actual =", order.status, "| esperado =", OrderStatus.PENDING);
+        return;
+      }
+
+      console.log("Orden encontrada, descontando stock...");
 
       const items = await manager.find(OrderItem, { where: { orderId } });
 
@@ -98,6 +107,7 @@ export const markOrderPaidController = async (orderId: number) => {
 
       order.status = OrderStatus.PAID;
       await manager.save(order);
+      console.log("Orden", orderId, "marcada como PAID");
     });
   } catch (error) {
     if (error instanceof OutOfStockError) {
@@ -106,13 +116,6 @@ export const markOrderPaidController = async (orderId: number) => {
       console.error(`Pedido ${orderId} pagado sin stock. Hay que reembolsar desde el panel de Stripe.`);
       return;
     }
-    throw error;   // errores inesperados: Stripe reintenta
+    throw error; // errores inesperados: Stripe reintenta
   }
-};
-
-export const cancelExpiredOrderController = async (orderId: number) => {
-  await orderModel.update(
-    { id: orderId, status: OrderStatus.PENDING },
-    { status: OrderStatus.CANCELLED }
-  );
 };
