@@ -39,10 +39,10 @@ export const orderPostController = async (userId: number, orderData: CreateOrder
   return await orderModel.save(order);
 };
 
-export const allOrders = async():Promise<Order[]>=>{
+export const allOrders = async(userId: number):Promise<Order[]>=>{
 
-  const orders=await orderModel.find();
-  return orders
+  const order=await orderModel.find({ where: { userId }, order: { createdAt: "DESC" } });
+  return order;
 }
 export const orderOne = async(userId:number,id:number)=>{
   

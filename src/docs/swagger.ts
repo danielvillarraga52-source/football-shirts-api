@@ -156,5 +156,241 @@ export const swaggerSpec = {
         responses: r({ "200": "Usuario desactivado", ...e401, ...e403, "404": "Usuario no encontrado" }),
       },
     },
+        /* ===================== PRODUCTOS ===================== */
+    "/products": {
+      get: {
+        tags: ["Productos"],
+        summary: "Listar el catálogo",
+        responses: r({ "200": "Lista de productos con su categoría" }),
+      },
+    },
+    "/products/{id}": {
+      get: {
+        tags: ["Productos"],
+        summary: "Ver el detalle de un producto",
+        parameters: pathParam("id", "Id del producto"),
+        responses: r({ "200": "Producto con su categoría", "400": "El producto no existe" }),
+      },
+    },
+    "/products/create": {
+      post: {
+        tags: ["Productos"],
+        summary: "Crear un producto (solo admin)",
+        security: auth,
+        requestBody: body(
+          {
+            name: str("Camiseta Colombia Local 2025"),
+            description: str("Camiseta oficial de la selección"),
+            price: int(199900, "Precio en pesos colombianos"),
+            stock: int(20),
+            imageUrl: str("https://ejemplo.com/colombia.jpg"),
+            categoryId: int(1, "Id de una categoría que ya exista"),
+          },
+          ["name", "price", "stock", "categoryId"]
+        ),
+        responses: r({
+          "201": "Producto creado",
+          ...e401,
+          ...e403,
+          "400": "La categoría no existe o los datos son inválidos",
+        }),
+      },
+    },
+    "/products/edit/{id}": {
+      put: {
+        tags: ["Productos"],
+        summary: "Editar un producto (solo admin)",
+        description: "Todos los campos son opcionales: se actualizan solo los que se envían.",
+        security: auth,
+        parameters: pathParam("id", "Id del producto"),
+        requestBody: body({
+          name: str("Camiseta Colombia Visitante 2025"),
+          description: str("Nueva descripción"),
+          price: int(210000),
+          stock: int(15),
+          imageUrl: str("https://ejemplo.com/nueva.jpg"),
+        }),
+        responses: r({ "200": "Producto actualizado", ...e401, ...e403, "400": "El producto no existe" }),
+      },
+    },
+    "/products/delete/{id}": {
+      delete: {
+        tags: ["Productos"],
+        summary: "Eliminar un producto (solo admin)",
+        description: "No se puede eliminar un producto que ya forma parte de un pedido.",
+        security: auth,
+        parameters: pathParam("id", "Id del producto"),
+        responses: r({ "200": "Producto eliminado", ...e401, ...e403, "400": "No se pudo eliminar" }),
+      },
+    },
+
+    /* ===================== CATEGORÍAS ===================== */
+    "/categories": {
+      get: {
+        tags: ["Categorías"],
+        summary: "Listar las categorías",
+        responses: r({ "200": "Lista de categorías", "400": "No hay categorías registradas" }),
+      },
+    },
+    "/categories/create": {
+      post: {
+        tags: ["Categorías"],
+        summary: "Crear una categoría (solo admin)",
+        security: auth,
+        requestBody: body({ name: str("Liga brasileña"), slug: str("liga-brasilena") }, ["name", "slug"]),
+        responses: r({ "200": "Categoría creada", ...e401, ...e403, "400": "La categoría ya existe" }),
+      },
+    },
+    "/categories/edit/{id}": {
+      put: {
+        tags: ["Categorías"],
+        summary: "Editar una categoría (solo admin)",
+        security: auth,
+        parameters: pathParam("id", "Id de la categoría"),
+        requestBody: body({ name: str("Liga española"), slug: str("liga-espanola") }, ["name", "slug"]),
+        responses: r({ "200": "Categoría actualizada", ...e401, ...e403, "400": "La categoría no existe" }),
+      },
+    },
+    "/categories/delete/{id}": {
+      delete: {
+        tags: ["Categorías"],
+        summary: "Eliminar una categoría (solo admin)",
+        description: "No se puede eliminar una categoría que tenga productos.",
+        security: auth,
+        parameters: pathParam("id", "Id de la categoría"),
+        responses: r({ "200": "Categoría eliminada", ...e401, ...e403, "400": "No se pudo eliminar" }),
+      },
+    },
+        /* ===================== FAVORITOS ===================== */
+    "/favorites": {
+      get: {
+        tags: ["Favoritos"],
+        summary: "Ver mis productos favoritos",
+        security: auth,
+        responses: r({ "200": "Lista de favoritos, cada uno con los datos del producto", ...e401 }),
+      },
+    },
+    "/favorites/create/{productId}": {
+      post: {
+        tags: ["Favoritos"],
+        summary: "Agregar un producto a mis favoritos",
+        description: "El usuario sale del token: solo se envía el id del producto en la URL.",
+        security: auth,
+        parameters: pathParam("productId", "Id del producto"),
+        responses: r({
+          "201": "Favorito creado",
+          ...e401,
+          "400": "El producto no existe o ya está en favoritos",
+        }),
+      },
+    },
+    "/favorites/delete/{productId}": {
+      delete: {
+        tags: ["Favoritos"],
+        summary: "Quitar un producto de mis favoritos",
+        security: auth,
+        parameters: pathParam("productId", "Id del producto"),
+        responses: r({ "200": "Favorito eliminado", ...e401, "400": "El producto no estaba en favoritos" }),
+      },
+    },
+
+    /* ===================== PEDIDOS ===================== */
+    "/order": {
+      get: {
+        tags: ["Pedidos"],
+        summary: "Ver mis pedidos",
+        security: auth,
+        responses: r({ "200": "Lista de mis pedidos", ...e401 }),
+      },
+    },
+    "/order/{id}": {
+      get: {
+        tags: ["Pedidos"],
+        summary: "Ver el detalle de uno de mis pedidos",
+        description: "Incluye los productos comprados y el precio unitario al que se compraron.",
+        security: auth,
+        parameters: pathParam("id", "Id del pedido"),
+        responses: r({ "200": "Pedido con sus productos", ...e401, "400": "Pedido no encontrado" }),
+      },
+    },
+    "/order/create": {
+      post: {
+        tags: ["Pedidos"],
+        summary: "Crear un pedido",
+        description:
+          "El cliente solo envía producto y cantidad; el servidor lee los precios de la base de datos " +
+          "y calcula el total. El pedido queda en estado pending y el stock no se descuenta hasta que se confirme el pago.",
+        security: auth,
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["items"],
+                properties: {
+                  items: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      required: ["productId", "quantity"],
+                      properties: { productId: int(1), quantity: int(2) },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: r({
+          "201": "Pedido creado en estado pending",
+          ...e401,
+          "400": "Pedido vacío, producto inexistente, cantidad inválida o sin stock",
+        }),
+      },
+    },
+        /* ===================== PAGOS ===================== */
+    "/payments/checkout/{orderId}": {
+      post: {
+        tags: ["Pagos"],
+        summary: "Crear la sesión de pago de Stripe para un pedido",
+        description:
+          "Devuelve una `url`: ábrela y paga con la tarjeta de prueba 4242 4242 4242 4242, " +
+          "fecha futura y cualquier CVC. Si el pedido ya tiene una sesión abierta, devuelve la misma. " +
+          "La sesión caduca a los 30 minutos.",
+        security: auth,
+        parameters: pathParam("orderId", "Id del pedido a pagar"),
+        responses: r({
+          "200": "Devuelve la url de pago y el id del pedido",
+          ...e401,
+          "400": "Pedido no encontrado, ya no está pendiente o sin stock",
+        }),
+      },
+    },
+    "/payments/webhook": {
+      post: {
+        tags: ["Pagos"],
+        summary: "Webhook de Stripe (lo llama Stripe, no se prueba desde aquí)",
+        description:
+          "Stripe avisa a este endpoint cuando un pago se completa. Se verifica la firma del evento " +
+          "(cabecera Stripe-Signature). Si el pago está confirmado, el pedido pasa a paid y se descuenta " +
+          "el stock dentro de una transacción. Es idempotente: un aviso repetido no descuenta dos veces.",
+        parameters: [
+          {
+            name: "Stripe-Signature",
+            in: "header",
+            required: true,
+            description: "Firma del evento, generada por Stripe",
+            schema: { type: "string" },
+          },
+        ],
+        responses: r({
+          "200": "Evento recibido",
+          "400": "Firma inválida",
+          "500": "Error procesando el evento (Stripe reintenta)",
+        }),
+      },
+    },
   },
+  
 };

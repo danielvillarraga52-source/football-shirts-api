@@ -6,7 +6,8 @@ import { Order } from "../entities/Order";
 
 export const getAllOrderHandler=async(req:Request,res:Response)=>{
     try {
-      const orders:Order[] = await allOrders();
+     const userId = (req as any).userId;
+const orders: Order[] = await allOrders(userId);
       res.status(200).json(orders); 
     } catch (error) {
       res.status(400).json({

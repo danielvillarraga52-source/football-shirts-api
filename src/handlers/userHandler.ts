@@ -57,7 +57,7 @@ export const getByUser=async (req:Request,res:Response)=>{
         const user:User|null=await getByUserController(Number(id));
         res.status(200).json(user);
     } catch (error) {
-        res.status(400).json({error})
+        res.status(400).json({ error: error instanceof Error ? error.message : "Error desconocido" });
     }
 }
 export const updateUserHandler = async(req:Request,res:Response)=>{
