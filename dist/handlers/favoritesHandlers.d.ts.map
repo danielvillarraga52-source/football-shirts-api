@@ -1,0 +1,1 @@
+{"version":3,"file":"favoritesHandlers.d.ts","sourceRoot":"","sources":["../../src/handlers/favoritesHandlers.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,QAAQ,EAAC,OAAO,EAAC,MAAM,SAAS,CAAC;AAM1C,eAAO,MAAM,eAAe,GAAS,KAAI,OAAO,EAAC,KAAI,QAAQ,4DAY5D,CAAC;AACF,eAAO,MAAM,wBAAwB,GAAU,KAAK,OAAO,EAAE,KAAK,QAAQ,kBAYzE,CAAC;AACF,eAAO,MAAM,qBAAqB,GAAO,KAAI,OAAO,EAAC,KAAI,QAAQ,kBAWhE,CAAA"}

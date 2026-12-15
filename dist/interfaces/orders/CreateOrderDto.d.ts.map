@@ -1,0 +1,1 @@
+{"version":3,"file":"CreateOrderDto.d.ts","sourceRoot":"","sources":["../../../src/interfaces/orders/CreateOrderDto.ts"],"names":[],"mappings":"AAAA,UAAU,cAAc;IACtB,KAAK,EAAE;QACL,SAAS,EAAE,MAAM,CAAC;QAClB,QAAQ,EAAE,MAAM,CAAC;KAClB,EAAE,CAAC;CACL;AAED,eAAe,cAAc,CAAC"}

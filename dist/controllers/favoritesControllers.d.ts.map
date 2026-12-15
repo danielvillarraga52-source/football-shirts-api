@@ -1,0 +1,1 @@
+{"version":3,"file":"favoritesControllers.d.ts","sourceRoot":"","sources":["../../src/controllers/favoritesControllers.ts"],"names":[],"mappings":"AACA,OAAO,EAAE,OAAO,EAAE,MAAM,qBAAqB,CAAC;AAI9C,eAAO,MAAM,sBAAsB,GAAS,QAAO,MAAM,uDAUxD,CAAC;AACF,eAAO,MAAM,sBAAsB,GAAU,QAAQ,MAAM,EAAE,WAAW,MAAM;;;;;;EAW7E,CAAC;AACF,eAAO,MAAM,wBAAwB,GAAU,QAAQ,MAAM,EAAE,WAAW,MAAM;;;EAM/E,CAAC"}
