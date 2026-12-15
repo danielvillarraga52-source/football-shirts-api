@@ -5,16 +5,15 @@ import { Product } from "../entities/Product"
 import { Favorite } from "../entities/Favorite"
 import { Order } from "../entities/Order"
 import { OrderItem } from "../entities/OrderItem"
-
+import { databaseUrl } from "./envs";
 
 
 export const AppDataSource = new DataSource({
     type: "postgres",
-    host: "localhost",
-    port: 5432,
-    username: "postgres",
-    password: "santafe",
-    database: "store_shirts",
+    url: databaseUrl,
+    ssl: {
+    rejectUnauthorized: false,
+    },
     synchronize: true,
     //dropSchema:true,
     logging: false,

@@ -8,13 +8,13 @@ const Product_1 = require("../entities/Product");
 const Favorite_1 = require("../entities/Favorite");
 const Order_1 = require("../entities/Order");
 const OrderItem_1 = require("../entities/OrderItem");
+const envs_1 = require("./envs");
 exports.AppDataSource = new typeorm_1.DataSource({
     type: "postgres",
-    host: "localhost",
-    port: 5432,
-    username: "postgres",
-    password: "santafe",
-    database: "store_shirts",
+    url: envs_1.databaseUrl,
+    ssl: {
+        rejectUnauthorized: false,
+    },
     synchronize: true,
     //dropSchema:true,
     logging: false,
