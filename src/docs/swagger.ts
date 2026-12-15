@@ -79,10 +79,10 @@ export const swaggerSpec = {
         description: "El usuario se crea siempre con rol customer.",
         requestBody: body(
           {
-            name: str("Ana"),
-            lastName: str("Pérez"),
-            email: str("ana@correo.com"),
-            passwordHash: str("Clave1234", "La contraseña en texto plano; el servidor la guarda cifrada"),
+            name: str("nuevo"),
+            lastName: str("prueba"),
+            email: str("nuevo@correo.com"),
+            passwordHash: str("segura", "La contraseña en texto plano; el servidor la guarda cifrada"),
           },
           ["name", "lastName", "email", "passwordHash"]
         ),
@@ -97,7 +97,7 @@ export const swaggerSpec = {
         tags: ["Usuarios"],
         summary: "Iniciar sesión y obtener el token",
         requestBody: body(
-          { email: str("ana@correo.com"), password: str("Clave1234") },
+          { email: str("ela@gmail.com"), password: str("segura") },
           ["email", "password"]
         ),
         responses: r({
