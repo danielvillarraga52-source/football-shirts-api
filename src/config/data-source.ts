@@ -7,6 +7,7 @@ import { Order } from "../entities/Order"
 import { OrderItem } from "../entities/OrderItem"
 
 
+
 export const AppDataSource = new DataSource({
     type: "postgres",
     host: "localhost",
@@ -21,6 +22,7 @@ export const AppDataSource = new DataSource({
     subscribers: [],
     migrations: [],
 })
+
 
 export const userModel=AppDataSource.getRepository(User);
 export const categoryModel=AppDataSource.getRepository(Category);
