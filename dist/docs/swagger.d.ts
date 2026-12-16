@@ -7,6 +7,7 @@ export declare const swaggerSpec: {
     };
     servers: {
         url: string;
+        description: string;
     }[];
     tags: {
         name: string;

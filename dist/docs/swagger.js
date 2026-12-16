@@ -49,7 +49,16 @@ exports.swaggerSpec = {
         version: "1.0.0",
         description: "E-commerce con autenticación JWT, favoritos, pedidos y pagos con Stripe.",
     },
-    servers: [{ url: "http://localhost:3000" }],
+    servers: [
+        {
+            url: "https://football-shirts-api.onrender.com",
+            description: "Servidor de producción - Render"
+        },
+        {
+            url: "http://localhost:3000",
+            description: "Servidor local"
+        }
+    ],
     tags: [
         { name: "Usuarios", description: "Registro, login y gestión de usuarios" },
         { name: "Productos", description: "Catálogo de camisetas" },
